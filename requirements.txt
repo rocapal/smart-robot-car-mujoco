@@ -1,0 +1,5 @@
+mujoco
+numpy
+pillow
+build123d
+matplotlib
