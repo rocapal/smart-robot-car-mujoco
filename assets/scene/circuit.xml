@@ -1,0 +1,138 @@
+<mujoco model="line_follower_circuit">
+  <asset>
+    <texture name="circuit_floor_tex" type="2d" file="textures/circuit_floor.png"/>
+    <texture name="floor_ext_tex" type="2d" file="textures/floor_tile_base.png"/>
+    <texture name="wall_plaster_tex" type="2d" file="textures/wall_plaster.png"/>
+
+    <material name="circuit_floor_mat"
+              texture="circuit_floor_tex"
+              texuniform="false"
+              texrepeat="1 1"
+              specular="0.28"
+              shininess="0.38"
+              reflectance="0.06"/>
+    <material name="floor_ext_mat"
+              texture="floor_ext_tex"
+              texuniform="true"
+              texrepeat="1 1"
+              specular="0.28"
+              shininess="0.38"
+              reflectance="0.06"/>
+    <material name="wall_plaster_mat"
+              texture="wall_plaster_tex"
+              texuniform="true"
+              texrepeat="0.5 0.8"
+              specular="0.06"
+              shininess="0.12"
+              reflectance="0.0"/>
+    <material name="baseboard_mat"
+              rgba="0.39 0.40 0.42 1.0"
+              specular="0.22"
+              shininess="0.30"/>
+    <material name="baseboard_trim_mat"
+              rgba="0.82 0.81 0.79 1.0"
+              specular="0.15"
+              shininess="0.25"/>
+    <material name="cardboard_white_mat"
+              rgba="0.90 0.89 0.85 1.0"
+              specular="0.06"
+              shininess="0.08"/>
+    <material name="cardboard_yellow_mat"
+              rgba="0.93 0.78 0.16 1.0"
+              specular="0.08"
+              shininess="0.10"/>
+  </asset>
+
+  <worldbody>
+    <!-- Suelo principal del circuito (4.00 m x 3.00 m visual, plano de colisión infinito z=0) -->
+    <geom name="circuit_floor"
+          type="plane"
+          pos="0 0 0"
+          size="2.0 1.5 0.05"
+          material="circuit_floor_mat"
+          friction="0.95 0.005 0.0002"
+          solref="0.01 1.0"
+          solimp="0.95 0.99 0.001"
+          condim="4"/>
+
+    <!-- Extensiones visuales sin solapamiento para ampliar el suelo del aula -->
+    <geom name="floor_ext_left"
+          type="box"
+          pos="-3.5 -1.5 -0.01"
+          size="1.5 3.0 0.01"
+          material="floor_ext_mat"
+          contype="0"
+          conaffinity="0"/>
+    <geom name="floor_ext_right"
+          type="box"
+          pos="3.5 -1.5 -0.01"
+          size="1.5 3.0 0.01"
+          material="floor_ext_mat"
+          contype="0"
+          conaffinity="0"/>
+    <geom name="floor_ext_front"
+          type="box"
+          pos="0.0 -3.0 -0.01"
+          size="2.0 1.5 0.01"
+          material="floor_ext_mat"
+          contype="0"
+          conaffinity="0"/>
+
+    <!-- Pared trasera del aula en Y = +1.15 m con rodapié gris y moldura superior -->
+    <!-- user="0.95 6.0": yeso rígido de alta reflectividad acústica y reflexión especular -->
+    <geom name="back_wall"
+          type="box"
+          pos="0.0 1.21 1.35"
+          size="5.0 0.06 1.35"
+          material="wall_plaster_mat"
+          friction="0.6 0.005 0.0001"
+          user="0.95 6.0"/>
+    <geom name="back_baseboard"
+          type="box"
+          pos="0.0 1.146 0.05"
+          size="5.0 0.006 0.05"
+          material="baseboard_mat"
+          contype="0"
+          conaffinity="0"/>
+    <geom name="back_baseboard_trim"
+          type="box"
+          pos="0.0 1.145 0.106"
+          size="5.0 0.007 0.008"
+          material="baseboard_trim_mat"
+          contype="0"
+          conaffinity="0"/>
+
+    <!-- Caja de cartón blanca y amarilla (dinámica, 0.12 kg), 5 cm por detrás del coche inicial -->
+    <!-- user="0.62 3.8": cartón corrugado (menor reflectividad acústica y algo más difuso) -->
+    <body name="cardboard_box" pos="-0.127 0.580 0.080" euler="0 0 0">
+      <freejoint name="cardboard_box_freejoint"/>
+      <geom name="obstacle_cardboard_box"
+            type="box"
+            size="0.055 0.130 0.080"
+            mass="0.12"
+            material="cardboard_white_mat"
+            friction="0.55 0.005 0.0002"
+            solref="0.015 1.0"
+            condim="4"
+            user="0.62 3.8"/>
+      <!-- Franja visual amarilla característica de la caja de la Imagen 1 -->
+      <geom name="obstacle_cardboard_yellow_sleeve"
+            type="box"
+            pos="0.0 0.082 0.0"
+            size="0.0556 0.0485 0.0804"
+            mass="0"
+            material="cardboard_yellow_mat"
+            contype="0"
+            conaffinity="0"
+            group="1"/>
+    </body>
+
+    <!-- Marcador de inicio para colocar el robot Arduino en el siguiente paso -->
+    <site name="robot_start"
+          pos="0.100 0.580 0.002"
+          euler="0 0 0"
+          type="box"
+          size="0.001 0.001 0.001"
+          rgba="0 1 0 0"/>
+  </worldbody>
+</mujoco>

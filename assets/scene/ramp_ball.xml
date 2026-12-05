@@ -1,0 +1,37 @@
+<mujoco model="ramp_and_ball">
+  <option gravity="0 0 -9.81" timestep="0.002" integrator="RK4"/>
+
+  <visual>
+    <headlight diffuse="0.6 0.6 0.6" ambient="0.3 0.3 0.3" specular="0.1 0.1 0.1"/>
+    <global offwidth="1280" offheight="720"/>
+  </visual>
+
+  <asset>
+    <texture name="grid" type="2d" builtin="checker" rgb1="0.18 0.22 0.28" rgb2="0.28 0.32 0.38" width="512" height="512"/>
+    <material name="floor_mat" texture="grid" texrepeat="10 10" reflectance="0.15"/>
+    <material name="ramp_mat" rgba="0.76 0.56 0.32 1" specular="0.3" shininess="0.4"/>
+    <material name="ball_mat" rgba="0.88 0.22 0.18 1" specular="0.6" shininess="0.8"/>
+  </asset>
+
+  <worldbody>
+    <light pos="0 -2 4" dir="0 0.4 -1" directional="true"/>
+
+    <!-- Suelo -->
+    <geom name="floor" type="plane" size="10 10 0.1" material="floor_mat" friction="0.7 0.005 0.0001"/>
+
+    <!-- Rampa inclinada (~20 grados respecto a la horizontal, bajando hacia +X) -->
+    <!-- Centro de la rampa en x=0, z=0.55, longitud 3.0m (half-size 1.5), ancho 1.0m (half-size 0.5), grosor 0.1m (half-size 0.05) -->
+    <geom name="ramp" type="box" pos="0 0 0.55" euler="0 20 0" size="1.5 0.5 0.05"
+          material="ramp_mat" friction="0.6 0.005 0.0001"/>
+
+    <!-- Topes laterales opcionales para mantener la pelota centrada? No hace falta, pero queda limpio sin ellos -->
+
+    <!-- Pelota con 6 grados de libertad (freejoint) -->
+    <body name="ball" pos="-1.1 0 1.25">
+      <freejoint name="ball_freejoint"/>
+      <geom name="ball_geom" type="sphere" size="0.12" mass="1.0"
+            material="ball_mat" friction="0.6 0.01 0.001"
+            solref="0.01 0.5"/>
+    </body>
+  </worldbody>
+</mujoco>
