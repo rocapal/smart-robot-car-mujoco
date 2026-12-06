@@ -428,8 +428,8 @@ def build_line_sensor_board() -> List[Shape]:
     for sx, sy in [(82.0, 23.0), (82.0, -23.0), (108.0, 23.0), (108.0, -23.0)]:
         parts.append(make_cyl_z(2.8, 2.0, cx=sx, cy=sy, cz=-15.0))
 
-    # 3 bloques ópticos ITR20001 (L=+17, M=0, R=-17 mm), cara inferior en z=-24.6 mm (~7.9 mm del suelo)
-    for sy in (17.0, 0.0, -17.0):
+    # 3 bloques ópticos ITR20001 (L=+13, M=0, R=-13 mm), cara inferior en z=-24.6 mm (~7.9 mm del suelo)
+    for sy in (13.0, 0.0, -13.0):
         block = make_box(10.0, 7.0, 7.0, cx=95.0, cy=sy, cz=-21.1, chamfer_len=0.25)
         # Dos lentes emisor/receptor embutidas en la cara inferior (-Z)
         lens_a = make_cyl_z(1.2, 1.4, cx=93.2, cy=sy, cz=-24.2)

@@ -36,7 +36,7 @@ IMG_H = int(round(FLOOR_H_M * PIXELS_PER_METER))  # 3072
 TILE_SIZE_M = 0.50
 TILE_SIZE_PX = int(round(TILE_SIZE_M * PIXELS_PER_METER))  # 512
 
-LINE_WIDTH_M = 0.020  # 2.0 cm standard black electrical tape
+LINE_WIDTH_M = 0.015  # 1.5 cm (15 mm) black electrical tape
 ARROW_WIDTH_M = 0.015
 BACK_WALL_Y_M = 1.15
 

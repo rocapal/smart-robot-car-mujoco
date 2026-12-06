@@ -60,17 +60,17 @@
              castshadow="false"/>
 
       <!-- 3 sensores siguelíneas ópticos (L, M, R) a ~8 mm del suelo mirando hacia -Z -->
-      <site name="sensor_L" pos="0.095  0.017 -0.0246" size="0.002" rgba="1 0.2 0.2 0.8" group="2"/>
+      <site name="sensor_L" pos="0.095  0.013 -0.0246" size="0.002" rgba="1 0.2 0.2 0.8" group="2"/>
       <site name="sensor_M" pos="0.095  0.000 -0.0246" size="0.002" rgba="0.2 1 0.2 0.8" group="2"/>
-      <site name="sensor_R" pos="0.095 -0.017 -0.0246" size="0.002" rgba="0.2 0.5 1 0.8" group="2"/>
+      <site name="sensor_R" pos="0.095 -0.013 -0.0246" size="0.002" rgba="0.2 0.5 1 0.8" group="2"/>
 
       <!-- Transmisor (T) y Receptor (R) del sensor ultrasónico HC-SR04 (separación 26 mm) -->
       <site name="ultrasonic_tx" pos="0.099 -0.013 0.068" size="0.002" rgba="0.15 0.55 1.0 0.8" group="2"/>
       <site name="ultrasonic_rx" pos="0.099  0.013 0.068" size="0.002" rgba="1.0 0.25 0.20 0.8" group="2"/>
 
-      <camera name="cam_sensor_L" pos="0.095  0.017 -0.0246" xyaxes="1 0 0 0 1 0" fovy="15"/>
+      <camera name="cam_sensor_L" pos="0.095  0.013 -0.0246" xyaxes="1 0 0 0 1 0" fovy="15"/>
       <camera name="cam_sensor_M" pos="0.095  0.000 -0.0246" xyaxes="1 0 0 0 1 0" fovy="15"/>
-      <camera name="cam_sensor_R" pos="0.095 -0.017 -0.0246" xyaxes="1 0 0 0 1 0" fovy="15"/>
+      <camera name="cam_sensor_R" pos="0.095 -0.013 -0.0246" xyaxes="1 0 0 0 1 0" fovy="15"/>
 
       <!-- Cámara de inspección cercana solidaria al chasis -->
       <camera name="cam_car_detail"

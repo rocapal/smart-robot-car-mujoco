@@ -57,7 +57,7 @@ def generate_ir_plot(model: mujoco.MjModel) -> None:
     d_curve_mm = np.linspace(0.5, 45.0, 200)
     f_curve = [sensors._distance_response(dm * 0.001) for dm in d_curve_mm]
 
-    # Panel B: barrido lateral sobre la cinta de 20 mm (-30 mm .. +30 mm)
+    # Panel B: barrido lateral sobre la cinta de 15 mm (-30 mm .. +30 mm)
     shifts_mm = np.linspace(-30.0, 30.0, 121)
     adc_l, adc_m, adc_r = [], [], []
     for s_mm in shifts_mm:
@@ -95,12 +95,12 @@ def generate_ir_plot(model: mujoco.MjModel) -> None:
     ax1.legend(lines1 + lines2, labels1 + labels2, loc="lower right", fontsize=8, framealpha=0.92)
 
     # --- Panel B ---
-    ax2.axvspan(-10.0, 10.0, color="#111827", alpha=0.10, label="20 mm black tape region")
-    ax2.plot(shifts_mm, adc_l, color="#ef4444", lw=2.0, label="Sensor L (y = +17 mm)")
+    ax2.axvspan(-7.5, 7.5, color="#111827", alpha=0.10, label="15 mm black tape region")
+    ax2.plot(shifts_mm, adc_l, color="#ef4444", lw=2.0, label="Sensor L (y = +13 mm)")
     ax2.plot(shifts_mm, adc_m, color="#16a34a", lw=2.2, label="Sensor M (y = 0 mm)")
-    ax2.plot(shifts_mm, adc_r, color="#2563eb", lw=2.0, label="Sensor R (y = -17 mm)")
+    ax2.plot(shifts_mm, adc_r, color="#2563eb", lw=2.0, label="Sensor R (y = -13 mm)")
     ax2.axhline(550, color="#dc2626", ls="--", lw=1.3, label="Detection threshold (550)")
-    ax2.set_title("B. Lateral Sweep Across the 20 mm Black Tape", fontsize=11, fontweight="bold")
+    ax2.set_title("B. Lateral Sweep Across the 15 mm Black Tape", fontsize=11, fontweight="bold")
     ax2.set_xlabel("Car Lateral Offset Along +Y (mm)")
     ax2.set_ylabel("Arduino ADC Reading (0–1023)")
     ax2.set_xlim(-30, 30)

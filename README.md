@@ -8,7 +8,7 @@ Simulador físico 3D interactivo desarrollado en **MuJoCo** para programar y pro
 | :---: | :---: |
 | ![Circuito real del aula](assets/media/references/real-circuit.png) | ![Circuito simulado en MuJoCo](assets/media/previews/mujoco_render_match_real.png) |
 
-El simulador se ha diseñado para reproducir con fidelidad el entorno real del laboratorio mostrado a la izquierda: el suelo moteado de linóleo del aula, la pared trasera beige con rodapié gris y moldura blanca, el circuito cerrado de cinta negra de `2 cm` con su flecha direccional de salida, el Elegoo Smart Robot Car V4.0 a escala real 1:1 y la caja de cartón blanca y amarilla colocada justo detrás del punto de partida para que el robot se la encuentre al completar una vuelta.
+El simulador se ha diseñado para reproducir con fidelidad el entorno real del laboratorio mostrado a la izquierda: el suelo moteado de linóleo del aula, la pared trasera beige con rodapié gris y moldura blanca, el circuito cerrado de cinta negra de `15 mm` con su flecha direccional de salida, el Elegoo Smart Robot Car V4.0 a escala real 1:1 y la caja de cartón blanca y amarilla colocada justo detrás del punto de partida para que el robot se la encuentre al completar una vuelta.
 
 > ¿Buscas la explicación técnica de cómo se modelan los sensores infrarrojos y el ultrasónico? Consulta [SENSOR-SIM.md](SENSOR-SIM.md).
 
@@ -16,7 +16,7 @@ El simulador se ha diseñado para reproducir con fidelidad el entorno real del l
 
 ## Características principales
 
-- **Circuito realista de aula**: Escala real (suelo de laboratorio de `4.0 m × 3.0 m`) con losetas de linóleo texturizadas, trazado cerrado continuo de cinta negra de `2.0 cm` (perímetro de ~`7.3 m` con rectas, curvas redondeadas y un escalón inferior en S), pared trasera con rodapié y flecha direccional de salida.
+- **Circuito realista de aula**: Escala real (suelo de laboratorio de `4.0 m × 3.0 m`) con losetas de linóleo texturizadas, trazado cerrado continuo de cinta negra de `15 mm` (perímetro de ~`7.3 m` con rectas, curvas redondeadas y un escalón inferior en S), pared trasera con rodapié y flecha direccional de salida.
 - **Elegoo Smart Robot Car V4.0 detallado**: Robot 4WD de tracción diferencial (`0.65 kg`) modelado a escala real con placas acrílicas brillantes, separadores hexagonales de latón, ruedas amarillas de 5 radios con neumáticos de goma con tacos, motorreductores amarillos TT, portapilas trasero, pila Arduino/shield, microservo azul SG90, módulo ultrasónico HC-SR04, mástil de cámara ESP32 y placa óptica inferior siguelíneas de 3 canales (`L`, `M`, `R`).
 - **Sensores infrarrojos siguelíneas de 3 canales (`L`, `M`, `R`)**: Se comportan como el módulo real Elegoo `LTI-PCB-V1.0`, devolviendo valores estilo Arduino en el rango `0–1023` (bajos sobre el suelo, altos sobre la cinta negra o al levantar el coche) con visualización en vivo en el visor 3D.
 - **Sensor ultrasónico HC-SR04 y caja de cartón desplazable**: Detecta obstáculos al frente (paredes y una caja de cartón blanca y amarilla ligera de `120 g` situada `5 cm` detrás de la posición inicial del robot). Si el coche choca con la caja sin detenerse, esta se desliza físicamente al ser empujada.
