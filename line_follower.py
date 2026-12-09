@@ -70,7 +70,5 @@ class SimpleLineFollower:
         if left and mid and right:
             return self.base_speed, self.base_speed
 
-        # Ningún sensor detecta línea: recuperar hacia el último lado detectado
-        return 0.0, 0.0
 
         return self.base_speed * 0.5, self.base_speed * 0.5
