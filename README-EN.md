@@ -165,6 +165,29 @@ env/bin/python scripts/generate_sensor_plots.py
 
 ---
 
+## Physics & Simulation Parameters
+
+The robot dynamics are defined in [`assets/car/car_arduino.xml`](assets/car/car_arduino.xml) and the environment parameters in [`assets/scene/scene.xml`](assets/scene/scene.xml) and [`assets/scene/circuit.xml`](assets/scene/circuit.xml):
+
+| Category | Parameter | Value | Notes |
+| :--- | :--- | :--- | :--- |
+| **Mass & Inertia** | Total robot mass | `0.650 kg` | Chassis `0.490 kg` + `4 × 0.040 kg` wheels |
+| | Center of mass (CoM) | `(-17.0, 0.0, +15.1) mm` | In chassis local frame (`47.6 mm` above floor); chassis collision/inertia box at `(-15, 0, +20) mm` (`230 × 96 × 60 mm`) |
+| **4WD Geometry** | Wheels (collision cylinder) | `Ø 65 mm × 26 mm` | Radius `32.5 mm`, 4 independently driven wheels |
+| | Wheelbase / track width | `82 mm` / `134 mm` | Axles at `x = +18 / -64 mm`, wheels at `y = ±67 mm` |
+| | Sensor placement | IR: `x=+95, y=±13/0, h=7.9 mm` | Ultrasonic `T/R`: `x=+99, y=∓13, h=100.5 mm` above floor |
+| **Motors & Joints** | Actuators | 4× `<velocity>` (`kv = 0.15`) | Independent per-wheel control (`motor_fl/fr/rl/rr`) |
+| | Max torque (`forcerange`) | `±0.50 N·m` / wheel | `2.0 N·m` total 4WD (`~15.4 N` tangential force/wheel) |
+| | Max speed (`ctrlrange`) | `±25 rad/s` (`~239 RPM`) | Theoretical max linear speed `~0.81 m/s` |
+| | Joint dynamics | `damping = 0.002`, `armature = 0.001` | Viscous damping and reflected TT gearbox inertia |
+| **Contact & Friction** | Wheel friction (`wheel_*_col`) | `(1.2, 0.005, 0.0001)` | `(sliding, torsional, rolling)`, `condim = 4` |
+| | Floor friction (`circuit_floor`) | `(0.95, 0.005, 0.0002)` | Effective MuJoCo wheel–floor friction (elementwise max): `(1.2, 0.005, 0.0002)` |
+| | Contact stiffness | `solref=(0.01, 1.0)`, `solimp=(0.95, 0.99, 0.001)` | Firm, critically damped contact (no bounce) |
+| **Dynamic Obstacle** | Cardboard box (`cardboard_box`) | `0.120 kg`, `110 × 260 × 160 mm` | Friction `(0.55, 0.005, 0.0002)`, `condim = 4`, acoustics `user=(0.62, 3.8)` |
+| **Physics Solver** | Integrator & timestep | `implicitfast`, `dt = 0.002 s` (`500 Hz`) | Gravity `g = (0, 0, -9.81) m/s²` |
+
+---
+
 ## License
 
 This project is licensed under the **GNU General Public License v3.0 (GPL-3.0)**. See the [LICENSE](LICENSE) file for details.
