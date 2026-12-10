@@ -6,9 +6,9 @@ Simulador físico 3D interactivo desarrollado en **MuJoCo** para programar y pro
 
 | Circuito real del aula | Simulación en MuJoCo |
 | :---: | :---: |
-| ![Circuito real del aula](assets/media/references/real-circuit.png) | ![Circuito simulado en MuJoCo](assets/media/previews/mujoco_render_match_real.png) |
+| ![Circuito real del aula](assets/media/references/real-circuit-1.jpg) | ![Circuito simulado en MuJoCo](assets/media/previews/mujoco_render_match_real.png) |
 
-El simulador se ha diseñado para reproducir con fidelidad el entorno real del laboratorio mostrado a la izquierda: el suelo moteado de linóleo del aula, la pared trasera beige con rodapié gris y moldura blanca, el circuito cerrado de cinta negra de `15 mm` con su flecha direccional de salida, el Elegoo Smart Robot Car V4.0 a escala real 1:1 y la caja de cartón blanca y amarilla colocada justo detrás del punto de partida para que el robot se la encuentre al completar una vuelta.
+El simulador se ha diseñado para reproducir con fidelidad el entorno real del laboratorio mostrado a la izquierda: el suelo moteado de linóleo del aula, la pared trasera beige con rodapié gris y moldura blanca, el circuito cerrado de cinta negra de `15 mm`, el Elegoo Smart Robot Car V4.0 a escala real 1:1 y la caja de cartón blanca y amarilla colocada justo detrás del punto de partida para que el robot se la encuentre al completar una vuelta.
 
 > ¿Buscas la explicación técnica de cómo se modelan los sensores infrarrojos y el ultrasónico? Consulta [SENSOR-SIM.md](SENSOR-SIM.md).
 
@@ -16,7 +16,7 @@ El simulador se ha diseñado para reproducir con fidelidad el entorno real del l
 
 ## Características principales
 
-- **Circuito realista de aula**: Escala real (suelo de laboratorio de `4.0 m × 3.0 m`) con losetas de linóleo texturizadas, trazado cerrado continuo de cinta negra de `15 mm` (perímetro de ~`7.3 m` con rectas, curvas redondeadas y un escalón inferior en S), pared trasera con rodapié y flecha direccional de salida.
+- **Circuito realista de aula**: Escala real (suelo de laboratorio de `4.0 m × 3.0 m`) con losetas de linóleo texturizadas, dos trazados cerrados de cinta negra de `15 mm` (~`7.3 m` de perímetro seleccionables con `--circuit 1|2`), pared trasera con rodapié y flecha direccional de salida en el circuito 2.
 - **Elegoo Smart Robot Car V4.0 detallado**: Robot 4WD de tracción diferencial (`0.65 kg`) modelado a escala real con placas acrílicas brillantes, separadores hexagonales de latón, ruedas amarillas de 5 radios con neumáticos de goma con tacos, motorreductores amarillos TT, portapilas trasero, pila Arduino/shield, microservo azul SG90, módulo ultrasónico HC-SR04, mástil de cámara ESP32 y placa óptica inferior siguelíneas de 3 canales (`L`, `M`, `R`).
 - **Sensores infrarrojos siguelíneas de 3 canales (`L`, `M`, `R`)**: Se comportan como el módulo real Elegoo `LTI-PCB-V1.0`, devolviendo valores estilo Arduino en el rango `0–1023` (bajos sobre el suelo, altos sobre la cinta negra o al levantar el coche) con visualización en vivo en el visor 3D.
 - **Sensor ultrasónico HC-SR04 y caja de cartón desplazable**: Detecta obstáculos al frente (paredes y una caja de cartón blanca y amarilla ligera de `120 g` situada `5 cm` detrás de la posición inicial del robot). Si el coche choca con la caja sin detenerse, esta se desliza físicamente al ser empujada.
@@ -58,6 +58,12 @@ El sensor ultrasónico frontal mide la distancia a obstáculos delante del robot
 La caja de cartón empieza `5 cm` por detrás del coche para que el robot pueda dar una vuelta completa al circuito y encontrársela de frente en la recta trasera.
 
 ![Vista cenital del circuito](assets/media/previews/mujoco_render_top.png)
+
+### Circuito 2 (`--circuit 2`)
+
+| Circuito 2 real | Simulación en MuJoCo |
+| :---: | :---: |
+| ![Circuito 2 real](assets/media/references/real-circuit-2.png) | ![Circuito 2 simulado en MuJoCo](assets/media/previews/mujoco_render_circuit2_match_real.png) |
 
 ---
 
@@ -117,6 +123,9 @@ env/bin/python run_sim.py
 # Ejecutar con el controlador siguelíneas integrado
 env/bin/python run_sim.py --follow
 
+# Ejecutar en el circuito 2
+env/bin/python run_sim.py --circuit 2 --follow
+
 # Seguir al robot desde la cámara frontal baja (muestra los 3 sensores IR sobre la línea)
 env/bin/python run_sim.py --follow --camera front
 ```
@@ -125,7 +134,8 @@ env/bin/python run_sim.py --follow --camera front
 
 | Opción | Descripción |
 | :--- | :--- |
-| `--scene PATH` | Ruta al archivo XML principal de la escena (por defecto: `assets/scene/scene.xml`). |
+| `--circuit {1,2}` | Selecciona el circuito a cargar: `1` (principal, por defecto) o `2` (circuito alternativo). |
+| `--scene PATH` | Ruta a un archivo XML de escena personalizado (sobrescribe `--circuit`). |
 | `--follow` | Activa el controlador siguelíneas independiente (`line_follower.py`). |
 | `--camera {free,oblique,top,start,front}` | Selecciona la cámara inicial (`front` sigue al robot de frente mostrando los sensores inferiores). |
 | `--no-us-emit` | Arranca con las líneas azules emitidas del ultrasónico ocultas. |

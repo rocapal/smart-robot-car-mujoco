@@ -26,18 +26,23 @@ from sensors import (
 
 
 ROOT_DIR = Path(__file__).resolve().parent
-DEFAULT_SCENE = ROOT_DIR / "assets" / "scene" / "scene.xml"
+CIRCUIT_SCENES = {
+    "1": ROOT_DIR / "assets" / "scene" / "scene.xml",
+    "2": ROOT_DIR / "assets" / "scene" / "scene_circuit2.xml",
+}
+DEFAULT_SCENE = CIRCUIT_SCENES["1"]
 PREVIEW_DIR = ROOT_DIR / "assets" / "media" / "previews"
 
 
-def render_previews(model: mujoco.MjModel, data: mujoco.MjData) -> None:
+def render_previews(model: mujoco.MjModel, data: mujoco.MjData, circuit_id: str = "1") -> None:
     """Renderiza vistas offscreen de alta resolución desde cam_oblique y cam_top."""
     PREVIEW_DIR.mkdir(parents=True, exist_ok=True)
     mujoco.mj_forward(model, data)
 
+    suffix = "" if circuit_id == "1" else f"_circuit{circuit_id}"
     renders = [
-        ("cam_oblique", 1280, 720, PREVIEW_DIR / "mujoco_render_oblique.png"),
-        ("cam_top", 1280, 960, PREVIEW_DIR / "mujoco_render_top.png"),
+        ("cam_oblique", 1280, 720, PREVIEW_DIR / f"mujoco_render{suffix}_oblique.png"),
+        ("cam_top", 1280, 960, PREVIEW_DIR / f"mujoco_render{suffix}_top.png"),
     ]
 
     for cam_name, width, height, out_path in renders:
@@ -151,10 +156,16 @@ def launch_interactive_viewer(
 def main() -> None:
     parser = argparse.ArgumentParser(description="Arranca el circuito siguelíneas en MuJoCo.")
     parser.add_argument(
+        "--circuit",
+        choices=sorted(CIRCUIT_SCENES.keys()),
+        default="1",
+        help="Circuito a cargar: 1 (principal, por defecto) o 2 (circuito alternativo).",
+    )
+    parser.add_argument(
         "--scene",
         type=Path,
-        default=DEFAULT_SCENE,
-        help="Ruta al archivo XML principal de la escena (por defecto: scene.xml).",
+        default=None,
+        help="Ruta a un archivo XML de escena personalizado (sobrescribe --circuit).",
     )
     parser.add_argument(
         "--camera",
@@ -189,11 +200,12 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    model = mujoco.MjModel.from_xml_path(str(args.scene))
+    scene_path = args.scene if args.scene is not None else CIRCUIT_SCENES[args.circuit]
+    model = mujoco.MjModel.from_xml_path(str(scene_path))
     data = mujoco.MjData(model)
 
     if args.render_preview:
-        render_previews(model, data)
+        render_previews(model, data, circuit_id=args.circuit)
     else:
         launch_interactive_viewer(
             model,

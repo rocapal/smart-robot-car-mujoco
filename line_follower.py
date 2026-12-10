@@ -39,15 +39,6 @@ class SimpleLineFollower:
         if reading.is_lifted():
             return 0.0, 0.0
 
-        # Detener el coche al detectar un obstáculo entre 5 y 8 cm
-        if (
-            ultrasonic is not None
-            and ultrasonic.valid
-            and ultrasonic.distance_cm is not None
-            and self.obstacle_min_cm <= ultrasonic.distance_cm <= self.obstacle_max_cm
-        ):
-            return 0.0, 0.0
-
         left = reading.detected["L"]
         mid = reading.detected["M"]
         right = reading.detected["R"]
@@ -71,4 +62,5 @@ class SimpleLineFollower:
             return self.base_speed, self.base_speed
 
 
-        return self.base_speed * 0.5, self.base_speed * 0.5
+        return 0.0, 0.0
+

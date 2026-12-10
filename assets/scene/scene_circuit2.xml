@@ -1,0 +1,76 @@
+<mujoco model="line_follower_scene_2">
+  <compiler angle="degree" coordinate="local"/>
+  <option gravity="0 0 -9.81" timestep="0.002" integrator="implicitfast"/>
+  <!-- 2 parámetros personalizados por geom: user="R_acustica k_especular" -->
+  <size nuser_geom="2"/>
+
+  <visual>
+    <headlight diffuse="0.16 0.16 0.16" ambient="0.20 0.20 0.20" specular="0.04 0.04 0.04"/>
+    <rgba haze="0.88 0.90 0.93 1"/>
+    <global offwidth="1600" offheight="1200" azimuth="98" elevation="-22"/>
+    <quality shadowsize="4096" offsamples="4"/>
+    <map shadowclip="5" znear="0.001" zfar="30"/>
+  </visual>
+
+  <statistic center="0 0.05 0.05" extent="2.2"/>
+
+  <asset>
+    <texture name="indoor_skybox"
+             type="skybox"
+             builtin="gradient"
+             rgb1="0.90 0.92 0.95"
+             rgb2="0.72 0.74 0.77"
+             width="512"
+             height="512"/>
+  </asset>
+
+  <worldbody>
+    <!-- Iluminación de aula/laboratorio con sombras suaves -->
+    <light name="ceiling_key"
+           pos="-0.6 -0.8 3.2"
+           dir="0.15 0.25 -1.0"
+           directional="false"
+           cutoff="75"
+           exponent="1.8"
+           diffuse="0.46 0.45 0.43"
+           specular="0.24 0.25 0.28"
+           ambient="0.06 0.06 0.06"
+           castshadow="true"/>
+    <light name="ceiling_fill"
+           pos="1.1 0.2 3.0"
+           dir="-0.25 -0.05 -1.0"
+           directional="false"
+           cutoff="80"
+           exponent="1.5"
+           diffuse="0.30 0.31 0.33"
+           specular="0.18 0.20 0.23"
+           ambient="0.05 0.05 0.05"
+           castshadow="false"/>
+    <light name="ambient_top"
+           pos="0 0 4.0"
+           dir="0 0 -1"
+           directional="true"
+           diffuse="0.14 0.14 0.14"
+           specular="0.04 0.04 0.04"
+           ambient="0.05 0.05 0.05"
+           castshadow="false"/>
+
+    <!-- Cámaras predefinidas (cambiar en el visor con '[' y ']') -->
+    <camera name="cam_oblique"
+            pos="0.30 -2.15 0.78"
+            xyaxes="0.989 0.148 0.0 -0.043 0.291 0.956"
+            fovy="44"/>
+    <camera name="cam_top"
+            pos="0 0.0 4.2"
+            xyaxes="1 0 0 0 1 0"
+            fovy="46"/>
+    <camera name="cam_start"
+            pos="0.22 -0.35 0.55"
+            xyaxes="1 0 0 0 0.479 0.878"
+            fovy="45"/>
+  </worldbody>
+
+  <!-- Entorno modular del circuito 2 y coche Arduino -->
+  <include file="circuit2.xml"/>
+  <include file="../car/car_arduino.xml"/>
+</mujoco>

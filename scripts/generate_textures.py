@@ -10,6 +10,7 @@ Generates:
 
 from __future__ import annotations
 
+import argparse
 from pathlib import Path
 from typing import Tuple
 
@@ -25,7 +26,8 @@ TEX_DIR = ROOT_DIR / "assets" / "scene" / "textures"
 PREVIEW_DIR = ROOT_DIR / "assets" / "media" / "previews"
 
 FLOOR_REF_PATH = REF_DIR / "floor_ref.jpg"
-CIRCUIT_REF_PATH = REF_DIR / "circuit_ref.jpg"
+CIRCUIT_REF_PATH = REF_DIR / "real-circuit-1.jpg"
+CIRCUIT2_REF_PATH = REF_DIR / "real-circuit-2.png"
 
 FLOOR_W_M = 4.00
 FLOOR_H_M = 3.00
@@ -42,8 +44,47 @@ BACK_WALL_Y_M = 1.15
 
 SEED = 42
 
-# Closed-loop track centerline control polygon matching real-circuit.png (meters, clockwise)
+# Closed-loop track centerline control polygon matching real-circuit-1.jpg (meters, clockwise)
 WAYPOINTS_M = np.array(
+    [
+        [-0.535, +0.539],  # upper-left S-shoulder climbing to top straight
+        [-0.317, +0.613],  # top-left transition
+        [-0.085, +0.580],  # top straight (under cardboard box)
+        [+0.142, +0.580],  # top straight (under Elegoo car start)
+        [+0.373, +0.580],  # top straight (center-right)
+        [+0.601, +0.591],  # top straight (right)
+        [+0.827, +0.611],  # approaching top-right bend
+        [+1.060, +0.614],  # upper-right entry
+        [+1.272, +0.526],  # upper-right rounded corner
+        [+1.401, +0.325],  # upper-right descending arc
+        [+1.419, +0.096],  # right sweeping flank (upper)
+        [+1.444, -0.138],  # right-most sweeping apex
+        [+1.362, -0.354],  # lower-right descending turn
+        [+1.218, -0.542],  # lower-right corner
+        [+1.010, -0.648],  # bottom-right exit
+        [+0.779, -0.639],  # bottom-right deep straight
+        [+0.541, -0.633],  # bottom straight (center-right)
+        [+0.331, -0.635],  # approaching tight bottom-center elbow
+        [+0.058, -0.633],  # lower bend of tight S-chicane
+        [+0.030, -0.348],  # ascending vertical S-chicane leg
+        [-0.154, -0.228],  # upper crest of inward bottom-center elbow
+        [-0.403, -0.236],  # inner bottom-left ridge
+        [-0.611, -0.319],  # descending toward left bulb
+        [-0.819, -0.417],  # lower-left sweeping dip
+        [-1.040, -0.489],  # bottom of left bulb
+        [-1.268, -0.408],  # lower-left outer curve
+        [-1.410, -0.212],  # far-left lower arc
+        [-1.444, +0.014],  # left-most apex
+        [-1.377, +0.249],  # upper-left outer arc
+        [-1.162, +0.359],  # top of left bulb
+        [-0.935, +0.341],  # upper-left inward saddle
+        [-0.697, +0.371],  # entering upper-left shoulder
+    ],
+    dtype=np.float64,
+)
+
+# Closed-loop track centerline control polygon matching real-circuit-2.png (meters, clockwise)
+WAYPOINTS_CIRCUIT_2_M = np.array(
     [
         [-1.18, 0.58],   # top-left entry onto back straight
         [-0.70, 0.58],   # back straight (left-mid)
@@ -69,6 +110,23 @@ WAYPOINTS_M = np.array(
     ],
     dtype=np.float64,
 )
+
+CIRCUITS = {
+    "1": {
+        "waypoints": WAYPOINTS_M,
+        "texture_name": "circuit_floor.png",
+        "preview_name": "circuit_validation.png",
+        "ref_path": CIRCUIT_REF_PATH,
+        "draw_arrow": False,
+    },
+    "2": {
+        "waypoints": WAYPOINTS_CIRCUIT_2_M,
+        "texture_name": "circuit2_floor.png",
+        "preview_name": "circuit2_validation.png",
+        "ref_path": CIRCUIT2_REF_PATH,
+        "draw_arrow": True,
+    },
+}
 
 
 def meters_to_pixels(pts_m: np.ndarray) -> np.ndarray:
@@ -426,8 +484,9 @@ def render_circuit_track(
     floor_rgb: np.ndarray,
     track_pts_m: np.ndarray,
     perimeter_m: float,
+    draw_arrow: bool = True,
 ) -> np.ndarray:
-    """Render the closed-loop track and start directional arrow onto the floor texture."""
+    """Render the closed-loop track and optional start directional arrow onto the floor texture."""
     pts_px = meters_to_pixels(track_pts_m)
     n_pts = len(pts_px)
     p0 = pts_px
@@ -437,6 +496,9 @@ def render_circuit_track(
     s_vals = np.linspace(0.0, perimeter_m, n_pts + 1, dtype=np.float32)
     dist_px, s_nearest = _compute_segments_sdf(segments, s_vals[:-1], s_vals[1:], pad_px=26)
     with_track = composite_tape(rng, floor_rgb, dist_px, s_nearest, LINE_WIDTH_M)
+
+    if not draw_arrow:
+        return with_track
 
     # Render directional black tape arrow north of top straight above the robot (matching real-circuit.png)
     arrow_shaft = np.array([[-0.04, 0.85], [0.22, 0.85]], dtype=np.float64)
@@ -578,6 +640,8 @@ def build_validation_preview(
     floor_u8: np.ndarray,
     track_pts_m: np.ndarray,
     metrics: dict,
+    ref_path: Path = CIRCUIT_REF_PATH,
+    preview_name: str = "circuit_validation.png",
 ) -> None:
     """Create a two-panel validation preview comparing top-down metrics and oblique view."""
     canvas_w, canvas_h = 1600, 1340
@@ -669,22 +733,31 @@ def build_validation_preview(
         color = (120, 220, 255) if i == 0 else (230, 235, 240)
         draw.text((lx + 14, ly + 14 + i * 19), line, fill=color, font=font)
 
-    # --- Bottom Panel: Perspective Match vs Image 1 ---
+    # --- Bottom Panel: Perspective Match vs Reference Photo ---
     bot_y0 = 995
     pw, ph = 720, 310
-    draw.text((60, bot_y0 - 24), "Image 1 (Reference Photo)", fill=(235, 235, 235), font=font)
-    draw.text((820, bot_y0 - 24), "Simulated Oblique Projection (Generated circuit_floor.png)", fill=(235, 235, 235), font=font)
+    draw.text((60, bot_y0 - 24), f"Reference Photo ({ref_path.name})", fill=(235, 235, 235), font=font)
+    draw.text((820, bot_y0 - 24), "Simulated Oblique Projection (Generated texture)", fill=(235, 235, 235), font=font)
 
-    ref_circuit = Image.open(CIRCUIT_REF_PATH).convert("RGB").resize((pw, ph), resample=Image.Resampling.LANCZOS)
+    ref_circuit = Image.open(ref_path).convert("RGB").resize((pw, ph), resample=Image.Resampling.LANCZOS)
     oblique_sim = render_oblique_projection(floor_u8, out_w=pw, out_h=ph)
 
     bg.paste(ref_circuit, (60, bot_y0))
     bg.paste(oblique_sim, (820, bot_y0))
 
-    bg.save(PREVIEW_DIR / "circuit_validation.png", optimize=True)
+    bg.save(PREVIEW_DIR / preview_name, optimize=True)
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description="Generate floor, wall, and circuit track textures.")
+    parser.add_argument(
+        "--circuit",
+        choices=["all", "1", "2"],
+        default="all",
+        help="Which circuit texture(s) to generate (default: all).",
+    )
+    args = parser.parse_args()
+
     TEX_DIR.mkdir(parents=True, exist_ok=True)
     PREVIEW_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -696,32 +769,50 @@ def main() -> None:
     print("2/4 Building 4096x3072 8x6 mosaic floor with realistic joints and wear...")
     mosaic_floor = build_mosaic_floor(rng, base_tile)
 
-    print("3/4 Interpolating closed-loop track and compositing black electrical tape...")
-    track_pts_m, perimeter_m = sample_closed_cubic_bspline(WAYPOINTS_M)
-    metrics = compute_track_metrics(track_pts_m, perimeter_m)
+    print("Generating wall plaster texture...")
+    generate_wall_plaster(np.random.default_rng(SEED + 99), width=1024, height=512)
 
-    circuit_rgb = render_circuit_track(rng, mosaic_floor, track_pts_m, perimeter_m)
-    circuit_u8 = np.clip(circuit_rgb, 0.0, 255.0).astype(np.uint8)
-    Image.fromarray(circuit_u8, mode="RGB").save(TEX_DIR / "circuit_floor.png", optimize=True)
+    selected = ["1", "2"] if args.circuit == "all" else [args.circuit]
+    for cid in selected:
+        cfg = CIRCUITS[cid]
+        c_rng = rng if cid == "1" else np.random.default_rng(SEED + int(cid))
+        print(f"3/4 [Circuit {cid}] Interpolating closed-loop track and compositing black electrical tape...")
+        track_pts_m, perimeter_m = sample_closed_cubic_bspline(cfg["waypoints"])
+        metrics = compute_track_metrics(track_pts_m, perimeter_m)
 
-    print("4/4 Generating wall plaster texture and validation preview...")
-    generate_wall_plaster(rng, width=1024, height=512)
-    build_validation_preview(circuit_u8, track_pts_m, metrics)
+        circuit_rgb = render_circuit_track(
+            c_rng,
+            mosaic_floor.copy(),
+            track_pts_m,
+            perimeter_m,
+            draw_arrow=cfg["draw_arrow"],
+        )
+        circuit_u8 = np.clip(circuit_rgb, 0.0, 255.0).astype(np.uint8)
+        Image.fromarray(circuit_u8, mode="RGB").save(TEX_DIR / cfg["texture_name"], optimize=True)
 
-    print("\n=== Circuit & Texture Summary ===")
-    print(f"Floor dimensions : {FLOOR_W_M:.2f} m x {FLOOR_H_M:.2f} m ({IMG_W} x {IMG_H} px @ {PIXELS_PER_METER} px/m)")
-    print(f"Tile mosaic      : 8 x 6 tiles of {TILE_SIZE_M:.2f} m ({TILE_SIZE_PX} x {TILE_SIZE_PX} px)")
-    print(f"Line width       : {LINE_WIDTH_M*100:.1f} cm ({LINE_WIDTH_M*PIXELS_PER_METER:.1f} px)")
-    print(
-        f"Track bbox       : X=[{metrics['x_min']:+.3f}, {metrics['x_max']:+.3f}] m, "
-        f"Y=[{metrics['y_min']:+.3f}, {metrics['y_max']:+.3f}] m "
-        f"({metrics['width_m']:.3f} m x {metrics['height_m']:.3f} m)"
-    )
-    print(f"Track perimeter  : {metrics['perimeter_m']:.3f} m")
-    print(
-        f"Min radius curv. : {metrics['min_radius_m']*100:.1f} cm "
-        f"at ({metrics['min_radius_xy'][0]:+.2f}, {metrics['min_radius_xy'][1]:+.2f}) m"
-    )
+        print(f"4/4 [Circuit {cid}] Generating validation preview ({cfg['preview_name']})...")
+        build_validation_preview(
+            circuit_u8,
+            track_pts_m,
+            metrics,
+            ref_path=cfg["ref_path"],
+            preview_name=cfg["preview_name"],
+        )
+
+        print(f"\n=== Circuit {cid} & Texture Summary ({cfg['texture_name']}) ===")
+        print(f"Floor dimensions : {FLOOR_W_M:.2f} m x {FLOOR_H_M:.2f} m ({IMG_W} x {IMG_H} px @ {PIXELS_PER_METER} px/m)")
+        print(f"Tile mosaic      : 8 x 6 tiles of {TILE_SIZE_M:.2f} m ({TILE_SIZE_PX} x {TILE_SIZE_PX} px)")
+        print(f"Line width       : {LINE_WIDTH_M*100:.1f} cm ({LINE_WIDTH_M*PIXELS_PER_METER:.1f} px)")
+        print(
+            f"Track bbox       : X=[{metrics['x_min']:+.3f}, {metrics['x_max']:+.3f}] m, "
+            f"Y=[{metrics['y_min']:+.3f}, {metrics['y_max']:+.3f}] m "
+            f"({metrics['width_m']:.3f} m x {metrics['height_m']:.3f} m)"
+        )
+        print(f"Track perimeter  : {metrics['perimeter_m']:.3f} m")
+        print(
+            f"Min radius curv. : {metrics['min_radius_m']*100:.1f} cm "
+            f"at ({metrics['min_radius_xy'][0]:+.2f}, {metrics['min_radius_xy'][1]:+.2f}) m"
+        )
 
 
 if __name__ == "__main__":

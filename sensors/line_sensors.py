@@ -85,7 +85,7 @@ class ElegooLineSensors:
     def __init__(
         self,
         model: mujoco.MjModel,
-        floor_texture_path: Path = DEFAULT_FLOOR_TEX,
+        floor_texture_path: Optional[Path] = None,
         floor_size_xy: Tuple[float, float] = (4.0, 3.0),
         threshold: int = 550,
         noise_std: float = 8.0,
@@ -99,9 +99,25 @@ class ElegooLineSensors:
         self.optimal_dist_m = optimal_dist_m
         self.rng = np.random.default_rng(seed)
 
-        # Cargar mapa de reflectancia (albedo en [0, 1]) desde la textura de alta resolución
-        img = Image.open(floor_texture_path).convert("RGB")
-        rgb = np.asarray(img, dtype=np.float32)
+        # Cargar mapa de reflectancia (albedo en [0, 1]) desde la textura cargada en MuJoCo o archivo
+        if floor_texture_path is None:
+            tex_id = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_TEXTURE, "circuit_floor_tex")
+            if tex_id >= 0:
+                tex_w = int(model.tex_width[tex_id])
+                tex_h = int(model.tex_height[tex_id])
+                nch = int(model.tex_nchannel[tex_id])
+                adr = int(model.tex_adr[tex_id])
+                rgb = (
+                    model.tex_data[adr : adr + tex_w * tex_h * nch]
+                    .reshape(tex_h, tex_w, nch)[:, :, :3]
+                    .astype(np.float32)
+                )
+            else:
+                img = Image.open(DEFAULT_FLOOR_TEX).convert("RGB")
+                rgb = np.asarray(img, dtype=np.float32)
+        else:
+            img = Image.open(floor_texture_path).convert("RGB")
+            rgb = np.asarray(img, dtype=np.float32)
         self.reflectance_map = (0.299 * rgb[:, :, 0] + 0.587 * rgb[:, :, 1] + 0.114 * rgb[:, :, 2]) / 255.0
         self.tex_h, self.tex_w = self.reflectance_map.shape
         self.default_floor_rho = float(np.median(self.reflectance_map))

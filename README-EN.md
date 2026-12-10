@@ -6,9 +6,9 @@ An interactive 3D physics simulator built in **MuJoCo** for developing and testi
 
 | Real Classroom Circuit | MuJoCo Simulation |
 | :---: | :---: |
-| ![Real Classroom Circuit](assets/media/references/real-circuit.png) | ![Simulated MuJoCo Circuit](assets/media/previews/mujoco_render_match_real.png) |
+| ![Real Classroom Circuit](assets/media/references/real-circuit-1.jpg) | ![Simulated MuJoCo Circuit](assets/media/previews/mujoco_render_match_real.png) |
 
-The simulator was designed to closely mirror the real laboratory setup shown on the left: the mottled linoleum classroom floor, the warm beige back wall with its grey baseboard and white trim, the `15 mm` black tape closed-loop track with its directional start arrow, the Elegoo Smart Robot Car V4.0 at true 1:1 scale, and the white-and-yellow cardboard box positioned right behind the robot's starting point so it encounters the obstacle after completing a lap.
+The simulator was designed to closely mirror the real laboratory setup shown on the left: the mottled linoleum classroom floor, the warm beige back wall with its grey baseboard and white trim, the `15 mm` black tape closed-loop track, the Elegoo Smart Robot Car V4.0 at true 1:1 scale, and the white-and-yellow cardboard box positioned right behind the robot's starting point so it encounters the obstacle after completing a lap.
 
 > Looking for the technical breakdown of how the infrared and ultrasonic sensors are modeled? See [SENSOR-SIM.md](SENSOR-SIM.md).
 
@@ -16,7 +16,7 @@ The simulator was designed to closely mirror the real laboratory setup shown on 
 
 ## Key Features
 
-- **Realistic Classroom Circuit**: Real-world scale (`4.0 m × 3.0 m` lab floor) with textured linoleum tiles, a continuous `15 mm` black tape closed-loop track (~`7.3 m` perimeter with straights, rounded turns, and a lower S-step), a classroom back wall with baseboard, and a directional start arrow.
+- **Realistic Classroom Circuit**: Real-world scale (`4.0 m × 3.0 m` lab floor) with textured linoleum tiles, two selectable `15 mm` black tape closed-loop tracks (~`7.3 m` perimeter via `--circuit 1|2`), a classroom back wall with baseboard, and a directional start arrow on Circuit 2.
 - **Detailed Elegoo Smart Robot Car V4.0**: 4WD differential-drive robot (`0.65 kg`) modeled at real-world scale with glossy acrylic decks, brass hexagonal standoffs, 5-spoke yellow wheels with treaded rubber tires, yellow TT gearboxes, rear battery pack, Arduino/shield stack, blue SG90 servo, HC-SR04 ultrasonic module, ESP32 camera mast, and the underside 3-channel optical line-tracking board (`L`, `M`, `R`).
 - **3-Channel Infrared Line Sensors (`L`, `M`, `R`)**: Behaves like the real Elegoo `LTI-PCB-V1.0` module, outputting Arduino-style `0–1023` values (low on floor, high on black tape or when lifted) and live visual feedback in the 3D viewer.
 - **HC-SR04 Ultrasonic Sensor & Movable Cardboard Box**: Detects obstacles ahead (walls and a lightweight `120 g` white-and-yellow cardboard box placed `5 cm` behind the robot's starting position). If the robot hits the box without stopping, the box physically slides when pushed.
@@ -58,6 +58,12 @@ The front-mounted ultrasonic sensor measures distances to obstacles ahead and re
 The cardboard box starts `5 cm` behind the car so the robot can complete a full lap around the circuit and encounter the box head-on along the back straight.
 
 ![Circuit Top-Down View](assets/media/previews/mujoco_render_top.png)
+
+### Circuit 2 (`--circuit 2`)
+
+| Real Circuit 2 | MuJoCo Simulation |
+| :---: | :---: |
+| ![Real Circuit 2](assets/media/references/real-circuit-2.png) | ![Simulated Circuit 2 in MuJoCo](assets/media/previews/mujoco_render_circuit2_match_real.png) |
 
 ---
 
@@ -117,6 +123,9 @@ env/bin/python run_sim.py
 # Run with the built-in simple line-follower controller
 env/bin/python run_sim.py --follow
 
+# Run on Circuit 2
+env/bin/python run_sim.py --circuit 2 --follow
+
 # Follow the robot from the low front camera (shows the 3 IR sensors on the line)
 env/bin/python run_sim.py --follow --camera front
 ```
@@ -125,7 +134,8 @@ env/bin/python run_sim.py --follow --camera front
 
 | Flag | Description |
 | :--- | :--- |
-| `--scene PATH` | Path to the main scene XML file (default: `assets/scene/scene.xml`). |
+| `--circuit {1,2}` | Selects which circuit to load: `1` (default) or `2` (alternate layout). |
+| `--scene PATH` | Path to a custom scene XML file (overrides `--circuit`). |
 | `--follow` | Activates the standalone line-following controller (`line_follower.py`). |
 | `--camera {free,oblique,top,start,front}` | Selects the starting camera (`front` follows the robot from the front showing the underside sensors). |
 | `--no-us-emit` | Starts with the blue emitted ultrasonic lines hidden. |
