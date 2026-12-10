@@ -164,6 +164,29 @@ env/bin/python scripts/generate_sensor_plots.py
 
 ---
 
+## Parámetros físicos y de simulación
+
+Los parámetros dinámicos del robot están definidos en [`assets/car/car_arduino.xml`](assets/car/car_arduino.xml) y los del entorno en [`assets/scene/scene.xml`](assets/scene/scene.xml) y [`assets/scene/circuit.xml`](assets/scene/circuit.xml):
+
+| Categoría | Parámetro | Valor | Notas |
+| :--- | :--- | :--- | :--- |
+| **Masa e inercia** | Masa total del robot | `0.650 kg` | Chasis `0.490 kg` + `4 × 0.040 kg` ruedas |
+| | Centro de masas (CoM) | `(-17.0, 0.0, +15.1) mm` | En marco local del chasis (`47.6 mm` sobre el suelo); caja de colisión/inercia en `(-15, 0, +20) mm` (`230 × 96 × 60 mm`) |
+| **Geometría 4WD** | Ruedas (cilindro físico) | `Ø 65 mm × 26 mm` | Radio `32.5 mm`, 4 ruedas motrices independientes |
+| | Batalla / ancho de vía | `82 mm` / `134 mm` | Ejes en `x = +18 / -64 mm`, ruedas en `y = ±67 mm` |
+| | Posición de sensores | IR: `x=+95, y=±13/0, h=7.9 mm` | Ultrasónico `T/R`: `x=+99, y=∓13, h=100.5 mm` sobre el suelo |
+| **Motores y ejes** | Actuadores | 4× `<velocity>` (`kv = 0.15`) | Control independiente por rueda (`motor_fl/fr/rl/rr`) |
+| | Par máximo (`forcerange`) | `±0.50 N·m` / rueda | `2.0 N·m` totales 4WD (`~15.4 N` tangenciales/rueda) |
+| | Velocidad máxima (`ctrlrange`) | `±25 rad/s` (`~239 RPM`) | Velocidad lineal máxima teórica `~0.81 m/s` |
+| | Dinámica de articulación | `damping = 0.002`, `armature = 0.001` | Amortiguamiento viscoso e inercia reflejada del reductor TT |
+| **Contacto y rozamiento** | Rozamiento ruedas (`wheel_*_col`) | `(1.2, 0.005, 0.0001)` | `(deslizamiento, torsional, rodadura)`, `condim = 4` |
+| | Rozamiento suelo (`circuit_floor`) | `(0.95, 0.005, 0.0002)` | Fricción efectiva rueda–suelo en MuJoCo (máximo): `(1.2, 0.005, 0.0002)` |
+| | Rigidez de contacto | `solref=(0.01, 1.0)`, `solimp=(0.95, 0.99, 0.001)` | Contacto firme críticamente amortiguado (sin rebote) |
+| **Obstáculo dinámico** | Caja de cartón (`cardboard_box`) | `0.120 kg`, `110 × 260 × 160 mm` | Rozamiento `(0.55, 0.005, 0.0002)`, `condim = 4`, acústica `user=(0.62, 3.8)` |
+| **Solver físico** | Integrador y paso temporal | `implicitfast`, `dt = 0.002 s` (`500 Hz`) | Gravedad `g = (0, 0, -9.81) m/s²` |
+
+---
+
 ## Licencia
 
 Este proyecto se distribuye bajo la licencia **GNU General Public License v3.0 (GPL-3.0)**. Consulta el archivo [LICENSE](LICENSE) para más detalles.
