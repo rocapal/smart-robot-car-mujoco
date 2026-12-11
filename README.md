@@ -1,8 +1,16 @@
+
+
+
+
 # Elegoo Smart Robot Car V4.0 — Simulador Siguelíneas en MuJoCo
 
 **Idioma:** Español | [English](README-EN.md)
 
 Simulador físico 3D interactivo desarrollado en **MuJoCo** para programar y probar algoritmos de seguimiento de línea y detección de obstáculos en el **Elegoo Smart Robot Car V4.0** antes de desplegarlos en el hardware real. El entorno simulado corresponde a los laboratorios de la [Escuela de Ingeniería de Fuenlabrada](https://labs.eif.urjc.es/) de la [Universidad Rey Juan Carlos](http://www.urjc.es).
+
+
+https://github.com/user-attachments/assets/61fafed0-7431-4cd1-8402-a6e3d2e88697
+
 
 | Circuito real del aula | Simulación en MuJoCo |
 | :---: | :---: |
