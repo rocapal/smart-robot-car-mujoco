@@ -2,7 +2,7 @@
 
 
 
-# Elegoo Smart Robot Car V4.0 — Simulador Siguelíneas en MuJoCo
+# Smart Robot Car Mujoco — Simulador Siguelíneas en MuJoCo
 
 **Idioma:** Español | [English](README-EN.md)
 
