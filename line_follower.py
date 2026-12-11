@@ -8,6 +8,7 @@ Implementa una lógica clásica por estados sobre los 3 sensores ópticos (L, M,
   - Solo R          -> girar fuerte a la derecha
   - Ninguno (0,0,0) -> girar en la última dirección vista para recuperar la línea
   - Coche levantado -> detener motores
+  - Obstáculo <= 5 cm (HC-SR04) -> detener motores
 """
 
 from __future__ import annotations
@@ -27,8 +28,7 @@ class SimpleLineFollower:
     gentle_inner_speed: float = 2.0
     turn_outer_speed: float = 7.5
     turn_inner_speed: float = -3.5
-    obstacle_min_cm: float = 5.0
-    obstacle_max_cm: float = 8.0
+    obstacle_stop_cm: float = 5.0
 
     def compute(
         self,
@@ -37,6 +37,14 @@ class SimpleLineFollower:
     ) -> Tuple[float, float]:
         """Devuelve (vel_izq, vel_der) en rad/s a partir de IR (L, M, R) y HC-SR04."""
         if reading.is_lifted():
+            return 0.0, 0.0
+
+        if (
+            ultrasonic is not None
+            and ultrasonic.valid
+            and ultrasonic.distance_cm is not None
+            and ultrasonic.distance_cm <= self.obstacle_stop_cm
+        ):
             return 0.0, 0.0
 
         left = reading.detected["L"]
